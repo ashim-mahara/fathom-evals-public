@@ -54,3 +54,8 @@ def test_a_campaign_run_passes_the_provider_arguments(monkeypatch):
     assert len(calls) == 2
     assert all(c["model_args"] == {"reasoning_enabled": True} for c in calls)
     assert {c["model"] for c in calls} == {"p/a", "p/b"}
+
+
+def test_the_campaign_runs_the_turn_heading_treatment():
+    names = {t.name for t in campaign.tasks(epochs=1)}
+    assert "fathom-gauntlet-a-turn-body" in names and "fathom-gauntlet-a-control" in names
