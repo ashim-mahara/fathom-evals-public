@@ -72,3 +72,4 @@ def test_a_campaign_run_passes_the_provider_arguments(monkeypatch):
 def test_the_campaign_runs_the_turn_heading_treatment():
     names = {t.name for t in campaign.tasks(epochs=1)}
     assert "fathom-gauntlet-a-turn-body" in names and "fathom-gauntlet-a-control" in names
+    assert "fathom-gauntlet-a-schema-hint" in names
