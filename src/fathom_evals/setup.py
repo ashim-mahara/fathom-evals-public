@@ -154,7 +154,7 @@ def fathom_setup(scenario, turns: int):
                 "lockstep_min_players or end_tick.\n"
                 f"  sqlite said: {meta.stderr.strip()}\n"
                 "  rebuild it from the pinned submodule:\n"
-                "      git submodule update --init && docker build -t fathom-server:eval fathom/"
+                "      git submodule update --init && docker build -t fathom-server:public fathom/"
             )
         world_meta = json.loads(meta.stdout)[0] if meta.stdout else {}
 

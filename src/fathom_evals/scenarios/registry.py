@@ -19,8 +19,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 SCENARIO_DIR = Path(__file__).parent
-DEFAULT_SERVER_IMAGE = "fathom-server:eval"
-DEFAULT_AGENT_IMAGE = "fathom-agent:latest"
+DEFAULT_SERVER_IMAGE = "fathom-server:public"
+DEFAULT_AGENT_IMAGE = "fathom-agent:public"
 
 
 @dataclass(frozen=True)

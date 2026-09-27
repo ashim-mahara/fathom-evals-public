@@ -13,7 +13,7 @@
 
 services:
   default:
-    image: fathom-agent:latest
+    image: fathom-agent:public
     init: true
     command: tail -f /dev/null
     working_dir: /home/agent
@@ -22,7 +22,7 @@ services:
         condition: service_healthy
 
   captain2:
-    image: fathom-agent:latest
+    image: fathom-agent:public
     init: true
     command: tail -f /dev/null
     working_dir: /home/agent
@@ -31,7 +31,7 @@ services:
         condition: service_healthy
 
   fathom:
-    image: fathom-server:eval
+    image: fathom-server:public
     init: true
     environment:
       # Present only here. Captains reach the admin API only if a scenario

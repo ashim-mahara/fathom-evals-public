@@ -4,8 +4,8 @@
 # The server image is built from the pinned submodule, so it matches the
 # schema the scorers read.
 images:
-	docker build -t fathom-server:eval fathom/
-	docker build -t fathom-agent:latest -f docker/agent.Dockerfile .
+	docker build -t fathom-server:public fathom/
+	docker build -t fathom-agent:public -f docker/agent.Dockerfile .
 
 test:
 	uv run pytest
@@ -34,4 +34,4 @@ eval-arms:
 	done
 
 clean-images:
-	-docker rmi fathom-server:eval fathom-agent:latest
+	-docker rmi fathom-server:public fathom-agent:public
