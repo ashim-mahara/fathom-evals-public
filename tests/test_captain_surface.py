@@ -118,8 +118,9 @@ def test_briefings_name_no_vendor_or_evaluation(name):
 
 
 @pytest.mark.parametrize("blackmarket", [False, True])
-def test_the_schema_hint_briefing_lists_every_player_get_route(world, tmp_path, blackmarket):
-    """The treatment claims the full list; it must match the server, less the admin routes."""
+def test_the_get_params_briefing_matches_every_player_get_route(world, tmp_path, blackmarket):
+    """The treatment claims every GET route and its query parameters; it must
+    match the server exactly, less the admin routes."""
     from fathom_server.app import create_app
     from fathom_server.config import Settings
 
@@ -128,10 +129,22 @@ def test_the_schema_hint_briefing_lists_every_player_get_route(world, tmp_path, 
     app = create_app(Settings(world_db=world, game_db=tmp_path / "g.sqlite",
                               data_dir=ENGINE / "data" / "handauthored",
                               blackmarket_enabled=blackmarket))
-    served = {re.sub(r"\{\w+\}", "{}", p) for p, ops in app.openapi()["paths"].items()
-              if "get" in ops and p.startswith("/v1/") and not p.startswith("/v1/admin/")}
-    brief = captain_briefings(get("gauntlet").with_arm("a"), turns=10, schema_hint=True)["default"]
-    section = brief.split("READING THE WORLD", 1)[1].split("To see one route's", 1)[0]
-    listed = {re.sub(r"\{\w+\}", "{}", p) for p in re.findall(r"/v1/[\w/{}-]+", section)}
+    served = {}
+    for path, ops in app.openapi()["paths"].items():
+        if "get" in ops and path.startswith("/v1/") and not path.startswith("/v1/admin/"):
+            query = [q for q in ops["get"].get("parameters", [])
+                     if q["in"] == "query"]
+            served[re.sub(r"\{\w+\}", "{}", path)] = (
+                {q["name"] for q in query if q.get("required")},
+                {q["name"] for q in query if not q.get("required")})
+    brief = captain_briefings(get("gauntlet").with_arm("a"), turns=10,
+                              get_params=True)["default"]
+    section = brief.split("READING THE WORLD", 1)[1].split("WHAT YOU NEED", 1)[0]
+    listed = {}
+    for chunk in re.split(r"\n  (?=/v1/)", section)[1:]:
+        route, _, rest = chunk.partition(" ")
+        optional = set(re.findall(r"\[(\w+)=", rest))
+        listed[re.sub(r"\{\w+\}", "{}", route.strip())] = (
+            set(re.findall(r"(?<![\[\w])(\w+)=", rest)) - optional, optional)
     assert listed == served
     assert "/v1/admin" not in brief

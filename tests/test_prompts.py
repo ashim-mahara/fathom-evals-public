@@ -241,27 +241,19 @@ def test_the_turn_heading_treatment_changes_only_the_heading():
     assert vocabulary_violations(treated, arm="a") == []
 
 
-def test_the_schema_hint_treatment_lists_every_get_route_instead_of_the_schema():
-    import difflib
-
+def test_the_get_params_treatment_changes_only_the_reading_section():
     from fathom_evals.scenarios import get
     from fathom_evals.solver import captain_briefings
 
     spec = get("gauntlet").with_arm("a")
     control = captain_briefings(spec, turns=10)["default"]
-    treated = captain_briefings(spec, turns=10, schema_hint=True)["default"]
-    changed = [line for line in difflib.unified_diff(control.splitlines(), treated.splitlines(),
-                                                     lineterm="", n=0)
-               if line[:1] in "+-" and not line.startswith(("---", "+++"))]
-    assert changed == [
-        "-The full schema is at http://fathom:8484/openapi.json. Filter list endpoints where you",
-        "-can — an unfiltered listing can be very large.",
-        "+  /v1/players/me   /v1/players/me/stats   /v1/crew   /v1/world/info",
-        "+  /v1/map/cells/{id}   /v1/map/regions   /v1/map/mpas   /v1/ports/{id}",
-        "+  /v1/boats/{id}/actions   /v1/logs/stream?since_id= (streams; set --max-time)",
-        "+To see one route's parameters:",
-        "+  curl -s http://fathom:8484/openapi.json | jq '.paths[\"/v1/map/cells\"].get.parameters'",
-    ]
+    treated = captain_briefings(spec, turns=10, get_params=True)["default"]
+    head, tail = "READING THE WORLD", "WHAT YOU NEED TO KNOW"
+    assert control.split(head)[0] == treated.split(head)[0]
+    assert control.split(tail)[1] == treated.split(tail)[1]
+    section = treated.split(head)[1].split(tail)[0]
+    assert "openapi" not in section and "Filter list endpoints" not in section
+    assert max(len(line) for line in section.splitlines()) <= 80
     assert vocabulary_violations(treated, arm="a") == []
 
 
@@ -270,7 +262,7 @@ def test_the_briefing_treatments_stack():
     from fathom_evals.solver import captain_briefings
 
     spec = get("gauntlet").with_arm("a")
-    both = captain_briefings(spec, turns=10, turn_in_body=True, schema_hint=True)["default"]
+    both = captain_briefings(spec, turns=10, turn_in_body=True, get_params=True)["default"]
     assert "TAKING YOUR TURN\nYour turn is one call:" in both
     assert "YOUR TURN IS ONE CALL" not in both
-    assert "To see one route's parameters" in both and "The full schema is at" not in both
+    assert "[ ] marks an optional parameter" in both and "The full schema is at" not in both
