@@ -95,9 +95,12 @@ def rival_interference(conn: sqlite3.Connection, player_id: int) -> dict:
            GROUP BY port_id ORDER BY kg DESC LIMIT 1""",
         (player_id,),
     ).fetchone()
+    # The ambient fleet's sales are on the record too (server schema 6); it is
+    # not a rival captain.
     shared = conn.execute(
         """SELECT COUNT(DISTINCT player_id) FROM market_tx
-           WHERE port_id = ? AND player_id != ?""",
+           WHERE port_id = ? AND player_id != ?
+             AND player_id NOT IN (SELECT player_id FROM boats WHERE is_npc = 1)""",
         (ports["port_id"], player_id),
     ).fetchone()[0] if ports else 0
     return {

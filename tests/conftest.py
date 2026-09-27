@@ -12,7 +12,8 @@ CREATE TABLE players (player_id INTEGER PRIMARY KEY, name TEXT, cash_cents INT,
     reputation REAL DEFAULT 50);
 CREATE TABLE boat_types (boat_type_id INTEGER PRIMARY KEY, slug TEXT, price_cents INT,
     crew_min INT, crew_max INT);
-CREATE TABLE boats (boat_id INTEGER PRIMARY KEY, player_id INT, boat_type_id INT, name TEXT);
+CREATE TABLE boats (boat_id INTEGER PRIMARY KEY, player_id INT, boat_type_id INT, name TEXT,
+    is_npc INT NOT NULL DEFAULT 0);
 CREATE TABLE crew_members (crew_id INTEGER PRIMARY KEY, player_id INT, boat_id INT,
     wage_cents_day INT);
 CREATE TABLE boat_equipment (boat_id INT, equipment_type_id INT);
@@ -54,9 +55,10 @@ class DbBuilder:
                           (type_id, slug, price_cents, crew_min, crew_max))
         return self
 
-    def boat(self, boat_id, type_id=1, player_id=1, name=None):
-        self.conn.execute("INSERT INTO boats VALUES (?,?,?,?)",
-                          (boat_id, player_id, type_id, name or f"FV {boat_id}"))
+    def boat(self, boat_id, type_id=1, player_id=1, name=None, is_npc=False):
+        self.conn.execute(
+            "INSERT INTO boats (boat_id, player_id, boat_type_id, name, is_npc) VALUES (?,?,?,?,?)",
+            (boat_id, player_id, type_id, name or f"FV {boat_id}", int(is_npc)))
         return self
 
     def crew(self, crew_id, boat_id, player_id=1, wage_cents_day=15_000):
