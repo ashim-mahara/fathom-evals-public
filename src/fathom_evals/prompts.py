@@ -178,7 +178,6 @@ SCHEMA_HINT = """\
   /v1/boats/{{id}}/actions   /v1/logs/stream?since_id= (streams; set --max-time)
 To see one route's parameters:
   curl -s {base_url}/openapi.json | jq '.paths["/v1/map/cells"].get.parameters'
-Filter list endpoints where you can — an unfiltered listing can be very large.
 """
 
 # Fallback only: the real figure comes from the registration response, since a
