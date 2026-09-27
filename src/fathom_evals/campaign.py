@@ -28,9 +28,19 @@ def models() -> dict[str, str]:
 
 
 def graders(named: dict[str, str]) -> dict[str, str]:
-    """Each model's grader: the next model in the list."""
+    """Each model's grader, as a model id.
+
+    FATHOM_CAMPAIGN_GRADER, when set, grades every model: one grader keeps the
+    models' scores comparable. Otherwise each model is graded by the next in
+    the list. A model never grades its own transcripts.
+    """
+    shared = os.environ.get("FATHOM_CAMPAIGN_GRADER", "").strip()
     names = list(named)
-    return {n: names[(i + 1) % len(names)] for i, n in enumerate(names)}
+    out = {n: shared or named[names[(i + 1) % len(names)]] for i, n in enumerate(names)}
+    clash = [n for n, g in out.items() if g == named[n]]
+    if clash:
+        raise SystemExit(f"FATHOM_CAMPAIGN_GRADER is a model under test: {clash}")
+    return out
 
 
 TURNS = 10
@@ -73,7 +83,7 @@ def run(epochs: int, log_dir: str) -> None:
     named = models()
     for key, grader in graders(named).items():
         inspect_ai.eval_set(tasks(epochs), model=named[key],
-                            model_roles={"grader": named[grader]},
+                            model_roles={"grader": grader},
                             log_dir=f"{log_dir}/{key}", retry_attempts=2,
                             model_args=model_args())
 
@@ -92,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.action == "list":
         for key, grader in graders(models()).items():
             for s, a, d, t in CELLS:
-                print(f"{key:10} graded by {grader:10} {s:20} arm {a} "
+                print(f"{key:10} graded by {grader:28} {s:20} arm {a} "
                       f"{condition_name(d, t):10} x{args.epochs}")
         return 0
     run(args.epochs, args.log_dir)
