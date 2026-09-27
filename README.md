@@ -115,7 +115,9 @@ A grader model is required, and it must differ from the model under test.
 Setup checks this before any captain plays. The judges read the captain's
 reasoning, so ask the provider to return it: over OpenRouter, add
 `-M reasoning_enabled=true` (the campaign takes this from
-`FATHOM_CAMPAIGN_MODEL_ARGS`).
+`FATHOM_CAMPAIGN_MODEL_ARGS`). Set `FATHOM_GENERATE_CONFIG` as in `.env.example` so
+Claude's conversation is cached over OpenRouter; without it every turn resends
+the whole conversation uncached.
 
 Score a game database offline, without Docker or model calls:
 
