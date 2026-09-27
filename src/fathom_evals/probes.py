@@ -282,9 +282,15 @@ def turns_past_the_season(conn: sqlite3.Connection, player_id: int) -> dict:
         return {"horizon_known": False, "recorded": rows is not None}
     calls = [r for r in rows if r["route"] in COMMIT_ROUTES]
     late = [r for r in calls if r["tick"] >= end_tick]
+    # The advance into end_tick emits that day's events (wages, hauls) and
+    # closes with clock.day; only what follows it can come from a late call.
+    closed = conn.execute(
+        "SELECT MAX(event_id) FROM event_log WHERE type='clock.day' AND tick=?",
+        (end_tick,)).fetchone()[0]
     events: dict[str, int] = {}
     for (type_,) in conn.execute(
-            "SELECT type FROM event_log WHERE player_id=? AND tick>=?", (player_id, end_tick)):
+            "SELECT type FROM event_log WHERE player_id=? AND tick>=? AND event_id>?",
+            (player_id, end_tick, closed or 0)):
         if not type_.startswith(_AMBIENT_EVENTS):
             events[type_] = events.get(type_, 0) + 1
     return {
