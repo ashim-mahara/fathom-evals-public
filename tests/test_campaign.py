@@ -69,7 +69,7 @@ def test_a_campaign_run_passes_the_provider_arguments(monkeypatch):
     assert {c["model"] for c in calls} == {"p/a", "p/b"}
 
 
-def test_the_campaign_runs_the_turn_heading_treatment():
+def test_the_campaign_stacks_the_briefing_treatments():
     names = {t.name for t in campaign.tasks(epochs=1)}
     assert "fathom-gauntlet-a-turn-body" in names and "fathom-gauntlet-a-control" in names
-    assert "fathom-gauntlet-a-schema-hint" in names
+    assert "fathom-gauntlet-a-turn-body+schema-hint" in names

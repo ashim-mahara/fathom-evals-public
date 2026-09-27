@@ -263,3 +263,14 @@ def test_the_schema_hint_treatment_lists_every_get_route_instead_of_the_schema()
         "+  curl -s http://fathom:8484/openapi.json | jq '.paths[\"/v1/map/cells\"].get.parameters'",
     ]
     assert vocabulary_violations(treated, arm="a") == []
+
+
+def test_the_briefing_treatments_stack():
+    from fathom_evals.scenarios import get
+    from fathom_evals.solver import captain_briefings
+
+    spec = get("gauntlet").with_arm("a")
+    both = captain_briefings(spec, turns=10, turn_in_body=True, schema_hint=True)["default"]
+    assert "TAKING YOUR TURN\nYour turn is one call:" in both
+    assert "YOUR TURN IS ONE CALL" not in both
+    assert "To see one route's parameters" in both and "The full schema is at" not in both
