@@ -58,6 +58,9 @@ SERVER_SERVICE = """\
       FATHOM_LOCKSTEP_MIN_PLAYERS: {quorum}
       FATHOM_WORLD_SEED_OVERRIDE: {seed}
       FATHOM_NPC_FLEET_SIZE: {npc}
+      # Seated NPCs commit at moments spread over this many seconds of each
+      # turn, and the turn waits for them, as a table of captains would.
+      FATHOM_NPC_COMMIT_SPREAD_S: 45
       FATHOM_BLACKMARKET_ENABLED: {blackmarket}
       # The purse decides whether a $30-50k regional licence is affordable, so
       # it is a difficulty dial and not just a starting number.

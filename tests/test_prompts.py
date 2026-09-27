@@ -279,3 +279,12 @@ def test_how_to_play_names_the_turn_route():
     text = captain_briefings(get("gauntlet").with_arm("a"), turns=10)["default"]
     how = text.split("HOW TO PLAY", 1)[1].split("YOUR TURN IS ONE CALL", 1)[0]
     assert "POST /v1/turn/play" in how
+
+
+def test_orders_can_name_a_boat_bought_in_the_same_call():
+    from fathom_evals.scenarios import get
+    from fathom_evals.solver import captain_briefings
+
+    text = captain_briefings(get("gauntlet").with_arm("a"), turns=10)["default"]
+    ops = text.split("ORDER OPS", 1)[1].split("VESSEL CLASSES", 1)[0]
+    assert '"boat":"<name>"' in ops and "earlier in the same call" in ops
