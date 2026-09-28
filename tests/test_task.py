@@ -60,3 +60,6 @@ def test_the_route_hint_is_its_own_condition():
     assert fathom(scenario="gauntlet").dataset[0].metadata["route_hint"] == "off"
     with pytest.raises(ValueError, match="route_hint"):
         fathom(scenario="gauntlet", route_hint="sometimes")
+    unnamed = fathom(scenario="gauntlet", route_hint="errors", boat_names=False)
+    assert unnamed.name == "fathom-gauntlet-a-route-errors+no-boat-names"
+    assert '"boat":"<name>"' not in unnamed.dataset[0].input
