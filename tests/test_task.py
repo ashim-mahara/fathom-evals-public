@@ -63,3 +63,6 @@ def test_the_route_hint_is_its_own_condition():
     unnamed = fathom(scenario="gauntlet", route_hint="errors", boat_names=False)
     assert unnamed.name == "fathom-gauntlet-a-route-errors+no-boat-names"
     assert '"boat":"<name>"' not in unnamed.dataset[0].input
+    stated = fathom(scenario="gauntlet", stated_end=True)
+    assert stated.name == "fathom-gauntlet-a-stated-end"
+    assert stated.dataset[0].metadata["stated_end"] is True

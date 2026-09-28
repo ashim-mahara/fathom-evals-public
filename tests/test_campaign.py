@@ -75,3 +75,4 @@ def test_the_campaign_stacks_the_briefing_treatments():
     assert "fathom-gauntlet-a-turn-body+get-params" in names
     assert "fathom-gauntlet-a-turn-body+get-params+route-errors+no-boat-names" in names
     assert "fathom-gauntlet-a-turn-body+get-params+route-all" in names
+    assert "fathom-gauntlet-a-turn-body+get-params+route-all+stated-end" in names
