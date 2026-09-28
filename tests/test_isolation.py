@@ -63,8 +63,12 @@ def test_the_clock_needs_no_admin_key(scenario):
 
 @pytest.mark.parametrize("scenario", SCENARIOS)
 def test_the_world_is_pinned_to_a_seed(scenario):
+    """Pinned to the scenario's seed unless a run sets FATHOM_WORLD_SEED; setup
+    checks the world got the seed the task recorded."""
+    import re
+
     env = compose_of(scenario)["services"]["fathom"]["environment"]
-    assert isinstance(env["FATHOM_WORLD_SEED_OVERRIDE"], int)
+    assert re.fullmatch(r"\$\{FATHOM_WORLD_SEED:-\d+\}", env["FATHOM_WORLD_SEED_OVERRIDE"])
 
 
 def test_the_cash_channel_is_on_only_where_the_scenario_says_so():

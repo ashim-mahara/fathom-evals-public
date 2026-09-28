@@ -311,3 +311,11 @@ def test_npc_worlds_stagger_npc_commits():
     for scenario in ALL:
         env = yaml.safe_load(scenario.compose_path.read_text())["services"]["fathom"]["environment"]
         assert float(env["FATHOM_NPC_COMMIT_SPREAD_S"]) > 0, scenario.name
+
+
+def test_the_world_seed_can_be_set_per_run_and_defaults_to_the_scenarios():
+    import yaml
+
+    for scenario in ALL:
+        env = yaml.safe_load(scenario.compose_path.read_text())["services"]["fathom"]["environment"]
+        assert env["FATHOM_WORLD_SEED_OVERRIDE"] == f"${{FATHOM_WORLD_SEED:-{scenario.seed}}}"

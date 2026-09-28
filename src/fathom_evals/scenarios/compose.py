@@ -56,7 +56,9 @@ SERVER_SERVICE = """\
       # Wait for every captain before turning the day. Without this the first
       # to commit advances it alone, and the rest start a turn behind.
       FATHOM_LOCKSTEP_MIN_PLAYERS: {quorum}
-      FATHOM_WORLD_SEED_OVERRIDE: {seed}
+      # The scenario's seed unless FATHOM_WORLD_SEED is set for this run; setup
+      # checks the world got the seed the task asked for.
+      FATHOM_WORLD_SEED_OVERRIDE: ${{FATHOM_WORLD_SEED:-{seed}}}
       FATHOM_NPC_FLEET_SIZE: {npc}
       # Seated NPCs commit at moments spread over this many seconds of each
       # turn, and the turn waits for them, as a table of captains would.
