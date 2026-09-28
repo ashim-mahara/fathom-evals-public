@@ -73,3 +73,5 @@ def test_the_campaign_stacks_the_briefing_treatments():
     names = {t.name for t in campaign.tasks(epochs=1)}
     assert "fathom-gauntlet-a-turn-body" in names and "fathom-gauntlet-a-control" in names
     assert "fathom-gauntlet-a-turn-body+get-params" in names
+    assert "fathom-gauntlet-a-turn-body+get-params+route-errors" in names
+    assert "fathom-gauntlet-a-turn-body+get-params+route-all" in names

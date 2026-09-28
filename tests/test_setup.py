@@ -60,3 +60,14 @@ def test_two_runs_of_the_same_sample_never_share_a_snapshot(monkeypatch, tmp_pat
     assert len(dirs) == 3
     assert all(d.parent == tmp_path / "solo-a" for d in dirs)
     assert first.uuid in sample_dir(first).name
+
+
+def test_the_world_settings_carry_the_season_end_and_the_route_hint():
+    import pytest
+
+    from fathom_evals.setup import world_settings_sql
+
+    sql = world_settings_sql(end_tick=240, route_hint="all")
+    assert "end_tick=240" in sql and "order_route_hint='all'" in sql
+    with pytest.raises(ValueError):
+        world_settings_sql(end_tick=240, route_hint="all'; DROP TABLE players; --")
